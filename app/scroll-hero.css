@@ -1,0 +1,137 @@
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "lenis/dist/lenis.css";
+@source "../components/scroll-hero.tsx";
+
+body:has(.scroll-landing) {
+  --scroll-hero-ink: #04080c;
+  --scroll-hero-accent: #7ce4db;
+  --scroll-hero-header: 77px;
+}
+body:has(.scroll-landing) .site-header {
+  background: var(--scroll-hero-ink);
+  border-bottom-color: #7ce4db23;
+  transition: background-color var(--motion-navigation), backdrop-filter var(--motion-navigation);
+}
+body:has(.scroll-landing) .site-header::before { display: none; }
+body:has(.scroll-landing) .site-header[data-proof-scrolled="true"] {
+  background: #04080cba;
+  backdrop-filter: blur(18px);
+}
+body:has(.scroll-landing) .site-header .brand-dot { color: var(--scroll-hero-accent); }
+body:has(.scroll-landing) .site-header .header-action { background: #101f24; border-color: #436466; }
+
+.scroll-hero {
+  border-bottom: 1px solid #7ce4db28;
+  background: radial-gradient(ellipse at 73% 53%, #0b2128, transparent 60%), var(--scroll-hero-ink);
+  color: #eef6f6;
+}
+.scroll-hero::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  background-image: radial-gradient(circle, #7ce4db34 .65px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at 75% 51%, #000 10%, transparent 71%);
+}
+.scroll-hero-inner {
+  min-height: calc(100svh - var(--scroll-hero-header));
+  grid-template-rows: 1fr auto;
+  align-items: center;
+}
+.scroll-hero-copy { padding-block: clamp(3rem, 11vh, 7.5rem); }
+.scroll-hero-copy:focus-within, .scroll-hero-footer:focus-within { opacity: 1 !important; }
+.scroll-hero-label, .scroll-hero-cue {
+  color: var(--scroll-hero-accent);
+  font: 600 .73rem/1.45 var(--mono);
+  letter-spacing: .145em;
+  text-transform: uppercase;
+}
+.scroll-hero-label > span { width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); }
+.scroll-hero-title {
+  max-width: 11.5ch;
+  margin-block: clamp(1.4rem, 3.5vh, 2.3rem) 1.44rem;
+  font-size: clamp(3.7rem, 8.35vw, 8.4rem);
+  font-weight: 650;
+  line-height: .94;
+  letter-spacing: -.085em;
+}
+.scroll-hero-accent { color: var(--scroll-hero-accent); }
+.scroll-hero-lead {
+  max-width: 31rem;
+  color: #b1c2c5;
+  font-size: clamp(1rem, 1.38vw, 1.16rem);
+  line-height: 1.63;
+  text-wrap: pretty;
+}
+.scroll-hero-actions { margin-top: 1.72rem; }
+.landing-page .scroll-hero .button { min-height: 50px; padding-inline: 1.15rem; }
+.landing-page .scroll-hero .button-primary { background: var(--scroll-hero-accent); color: #071416; }
+.landing-page .scroll-hero .button-outline { background: #071013; border-color: #526d72; }
+.landing-page .scroll-hero .button-outline:hover { background: #112327; border-color: var(--scroll-hero-accent); }
+.scroll-hero-art {
+  position: absolute;
+  z-index: 0;
+  top: 46%;
+  right: clamp(-11rem, -7vw, -2rem);
+  translate: 0 -50%;
+  width: min(68vw, 62rem);
+  aspect-ratio: 1;
+  transform-origin: 64% 52%;
+}
+.scroll-hero-prism {
+  object-fit: contain;
+  mix-blend-mode: screen;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #0004 29%, #000c 42%, #000 57%),
+    radial-gradient(ellipse at 59% 50%, #000 31%, #000e 49%, transparent 72%);
+  mask-composite: intersect;
+  filter: grayscale(1) sepia(1) hue-rotate(120deg) saturate(1.6);
+}
+.scroll-hero-orbit {
+  position: absolute;
+  inset: 23% 10%;
+  border: 1px solid #7ce4db29;
+  border-radius: 50%;
+  transform: rotate(-24deg) scaleY(.65);
+}
+.scroll-hero-footer {
+  gap: 1.15rem;
+  min-height: 71px;
+  padding-block: .5rem;
+}
+.scroll-hero-footer::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #7ce4db55, #7ce4db17); }
+.scroll-hero-cue { min-height: 44px; }
+.scroll-hero-cue-icon {
+  width: 35px;
+  height: 35px;
+  border: 1px solid #7ce4db55;
+  border-radius: 50%;
+  transition: transform var(--motion-hover) var(--motion-settle), border-color var(--motion-hover);
+}
+.scroll-hero-cue:is(:hover, :focus-visible) .scroll-hero-cue-icon { transform: translateY(3px); border-color: var(--scroll-hero-accent); }
+
+@media (max-width: 760px) {
+  .scroll-hero { background: radial-gradient(ellipse at 50% 68%, #0c242b, transparent 56%), var(--scroll-hero-ink); }
+  .scroll-hero::before { mask-image: radial-gradient(ellipse at 50% 69%, #000 5%, transparent 65%); }
+  .scroll-hero-inner { grid-template-rows: auto minmax(14rem, 1fr) auto; }
+  .scroll-hero-copy { padding-block: clamp(2.4rem, 7vh, 4rem) .25rem; }
+  .scroll-hero-title { font-size: clamp(2.55rem, 11.35vw, 5.5rem); margin-block: 1.2rem 1.15rem; }
+  .scroll-hero-actions { margin-top: 1.25rem; }
+  .scroll-hero-art { position: relative; inset: auto; translate: none; width: min(100%, 28rem); aspect-ratio: 1.16; justify-self: center; align-self: center; }
+  .scroll-hero-prism { mask-image: radial-gradient(ellipse, #000 40%, #000e 57%, transparent 75%); mask-composite: add; }
+  .scroll-hero-footer { min-height: 55px; }
+}
+@media (max-width: 680px) {
+  body:has(.scroll-landing) { --scroll-hero-header: 63px; }
+}
+@media (max-width: 374px) {
+  .landing-page .scroll-hero .button { min-height: 46px; padding-inline: .76rem; font-size: .8rem; }
+  .scroll-hero-actions { column-gap: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hero-cue:is(:hover, :focus-visible) .scroll-hero-cue-icon { transform: none; }
+}

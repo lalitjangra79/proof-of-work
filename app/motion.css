@@ -9,8 +9,6 @@
   --motion-content: 760ms;
   --motion-headline: 920ms;
   --motion-stage: 1320ms;
-  --motion-scan: 9600ms;
-  --motion-drift: 8800ms;
   --motion-stagger: 90ms;
   --motion-settle: cubic-bezier(.19, .9, .24, 1);
   --motion-feedback: cubic-bezier(.25, .7, .28, 1);
