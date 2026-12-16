@@ -15,7 +15,6 @@ function animateHero(page: HTMLElement, pinStart: () => string) {
     scrollTrigger: { trigger: hero, start: pinStart, end: "bottom 24%", scrub: true },
   })
     .to(select(".scroll-hero-copy"), { y: -104, opacity: 0, duration: 1 }, 0)
-    .to(select(".scroll-hero-art"), { y: 42, scale: 1.16, opacity: 0.36, duration: 1 }, 0)
     .to(select(".scroll-hero-footer"), { y: -12, opacity: 0, duration: 0.48 }, 0.08);
 }
 
@@ -102,12 +101,22 @@ export function LandingMotion({ children }: { children: ReactNode }) {
       motion: "(prefers-reduced-motion: no-preference)",
       compact: "(max-width: 1039px)",
       tall: "(min-height: 650px)",
+      mobileParticles: "(max-width: 760px)",
     }, context => {
       if (!context.conditions?.motion) return;
       const lenis = new Lenis({ lerp: 0.12, stopInertiaOnNavigate: true });
       const frame = (seconds: number) => lenis.raf(seconds * 1000);
       gsap.ticker.add(frame);
       const unsubscribe = lenis.on("scroll", ScrollTrigger.update);
+      const logo = page.querySelector<HTMLImageElement>(".scroll-hero-logo");
+      const particleCount = context.conditions.mobileParticles ? 2500 : 6000;
+      let disposed = false;
+      let teardownParticles: (() => void) | undefined;
+      if (logo) {
+        void Promise.all([logo.decode(), import("./logo-particles")]).then(([, particles]) => {
+          if (!disposed) teardownParticles = particles.mountLogoParticles(page, logo, particleCount, pinStart);
+        }).catch(() => { /* The hero's original logo also serves as the WebGL fallback. */ });
+      }
 
       animateHero(page, pinStart);
       const teardownCards = animateCards(page, lenis, pinStart, context.conditions.compact, context.conditions.tall);
@@ -134,6 +143,8 @@ export function LandingMotion({ children }: { children: ReactNode }) {
       // Establish the pin spacing before measuring the sections below it.
       ScrollTrigger.refresh();
       return () => {
+        disposed = true;
+        teardownParticles?.();
         approachSplit?.revert();
         teardownCards?.();
         unsubscribe();

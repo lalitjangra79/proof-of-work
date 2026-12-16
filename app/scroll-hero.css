@@ -75,29 +75,33 @@ body:has(.scroll-landing) .site-header .header-action { background: #101f24; bor
 .scroll-hero-art {
   position: absolute;
   z-index: 0;
-  top: 46%;
-  right: clamp(-11rem, -7vw, -2rem);
+  top: 47%;
+  right: clamp(0rem, 2vw, 2.5rem);
   translate: 0 -50%;
-  width: min(68vw, 62rem);
+  width: min(39vw, 34rem);
   aspect-ratio: 1;
-  transform-origin: 64% 52%;
 }
-.scroll-hero-prism {
-  object-fit: contain;
-  mix-blend-mode: screen;
-  mask-image:
-    linear-gradient(90deg, transparent 0%, #0004 29%, #000c 42%, #000 57%),
-    radial-gradient(ellipse at 59% 50%, #000 31%, #000e 49%, transparent 72%);
-  mask-composite: intersect;
-  filter: grayscale(1) sepia(1) hue-rotate(120deg) saturate(1.6);
+.scroll-hero-logo { object-fit: contain; }
+.logo-morph-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
 }
-.scroll-hero-orbit {
-  position: absolute;
-  inset: 23% 10%;
-  border: 1px solid #7ce4db29;
-  border-radius: 50%;
-  transform: rotate(-24deg) scaleY(.65);
-}
+.logo-morph-canvas[data-ready] { visibility: visible; }
+body:has(.logo-morph-canvas[data-ready]) .scroll-hero-logo { visibility: hidden; }
+body:has(.logo-morph-canvas[data-ready]) .scroll-hero { isolation: auto; }
+body:has(.logo-morph-canvas[data-ready]) .scroll-hero::before { z-index: 0; }
+body:has(.logo-morph-canvas[data-ready]) :is(.scroll-hero-copy, .scroll-hero-footer, .landing-cta-body) { z-index: 2; }
+.landing-challenges .landing-stage { position: relative; }
+body:has(.logo-morph-canvas[data-ready]) .landing-stage { z-index: 2; }
+body:has(.logo-morph-canvas[data-ready]) :is(.landing-approach-grid, .footer-inner) { position: relative; z-index: 2; }
+/* Keep the pinned deck in front of the canvas while retaining its background underneath. */
+body:has(.logo-morph-canvas[data-ready]) .landing-stage { background: transparent; }
+body:has(.logo-morph-canvas[data-ready]) .landing-challenges { background: radial-gradient(ellipse at 100% 12%, #10282b, transparent 64%) fixed, #060d12; }
 .scroll-hero-footer {
   gap: 1.15rem;
   min-height: 71px;
@@ -121,8 +125,7 @@ body:has(.scroll-landing) .site-header .header-action { background: #101f24; bor
   .scroll-hero-copy { padding-block: clamp(2.4rem, 7vh, 4rem) .25rem; }
   .scroll-hero-title { font-size: clamp(2.55rem, 11.35vw, 5.5rem); margin-block: 1.2rem 1.15rem; }
   .scroll-hero-actions { margin-top: 1.25rem; }
-  .scroll-hero-art { position: relative; inset: auto; translate: none; width: min(100%, 28rem); aspect-ratio: 1.16; justify-self: center; align-self: center; }
-  .scroll-hero-prism { mask-image: radial-gradient(ellipse, #000 40%, #000e 57%, transparent 75%); mask-composite: add; }
+  .scroll-hero-art { position: relative; inset: auto; translate: none; width: min(80%, 23rem); aspect-ratio: 1; justify-self: end; align-self: center; }
   .scroll-hero-footer { min-height: 55px; }
 }
 @media (max-width: 680px) {

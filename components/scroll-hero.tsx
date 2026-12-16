@@ -19,8 +19,7 @@ export function ScrollHero() {
       </div>
 
       <div className="scroll-hero-art pointer-events-none" aria-hidden="true">
-        <div className="scroll-hero-orbit" />
-        <Image className="scroll-hero-prism" src="/art/verification-prism.webp" alt="" fill sizes="(max-width: 760px) 94vw, 66vw" preload />
+        <Image className="scroll-hero-logo" src="/art/mark.webp" alt="" fill unoptimized preload />
       </div>
 
       <div className="scroll-hero-footer relative z-1 flex items-center">
