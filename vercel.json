@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "functions": {
+    "app/api/queues/evaluate/route.ts": {
+      "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "python-evaluations" }]
+    }
+  }
+}

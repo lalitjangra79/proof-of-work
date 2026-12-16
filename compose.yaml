@@ -1,0 +1,60 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: proof
+      POSTGRES_PASSWORD: proof
+      POSTGRES_DB: proof
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - proof_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proof"]
+      interval: 3s
+      retries: 15
+  setup:
+    build:
+      context: .
+      target: service
+    command: ["npm", "run", "db:setup"]
+    environment:
+      DATABASE_URL: postgres://proof:proof@db:5432/proof
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      target: web
+    command: ["npm", "start"]
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: postgres://proof:proof@db:5432/proof
+      APP_URL: "${APP_URL:-http://localhost:3000}"
+      GITHUB_CLIENT_ID: "${GITHUB_CLIENT_ID:-}"
+      GITHUB_CLIENT_SECRET: "${GITHUB_CLIENT_SECRET:-}"
+      ADMIN_GITHUB_IDS: "${ADMIN_GITHUB_IDS:-}"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+  worker:
+    build:
+      context: .
+      target: service
+    command: ["npm", "run", "worker"]
+    environment:
+      DATABASE_URL: postgres://proof:proof@db:5432/proof
+      SANDBOX_IMAGE: "${SANDBOX_IMAGE:-proof-of-work-python:local}"
+      NODE_SANDBOX_IMAGE: "${NODE_SANDBOX_IMAGE:-proof-of-work-node:local}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: on-failure
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+volumes:
+  proof_data:

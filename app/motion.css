@@ -1,0 +1,42 @@
+:root {
+  --motion-fast: 160ms;
+  --motion-hover: 240ms;
+  --motion-menu: 320ms;
+  --motion-navigation: 280ms;
+  --motion-route-out: 160ms;
+  --motion-route-in: 420ms;
+  --motion-route-reset: 2400ms;
+  --motion-content: 760ms;
+  --motion-headline: 920ms;
+  --motion-stage: 1320ms;
+  --motion-scan: 9600ms;
+  --motion-drift: 8800ms;
+  --motion-stagger: 90ms;
+  --motion-settle: cubic-bezier(.19, .9, .24, 1);
+  --motion-feedback: cubic-bezier(.25, .7, .28, 1);
+  --motion-exit: cubic-bezier(.36, 0, .68, .94);
+  --motion-ambient: cubic-bezier(.45, 0, .55, 1);
+}
+
+.motion-stagger > * { --reveal-order: 0; }
+.motion-stagger > :nth-child(2) { --reveal-order: 1; }
+.motion-stagger > :nth-child(3) { --reveal-order: 2; }
+.motion-stagger > :nth-child(n + 4) { --reveal-order: 3; }
+.motion-reveal[data-motion-reveal="ready"],
+.motion-stagger > [data-motion-reveal="ready"] { opacity: var(--motion-reveal-opacity, .82); translate: 0 24px; }
+.motion-reveal[data-motion-reveal="visible"],
+.motion-stagger > [data-motion-reveal="visible"] {
+  animation: proof-section-in var(--motion-content) var(--motion-settle) both;
+  animation-delay: calc(var(--motion-stagger) * var(--reveal-order, 0));
+}
+.motion-reveal[data-motion-reveal]:focus-within,
+.motion-stagger > [data-motion-reveal]:focus-within {
+  opacity: 1;
+  translate: none;
+  animation: none;
+}
+@keyframes proof-section-in { from { opacity: var(--motion-reveal-opacity, .82); translate: 0 24px; } to { opacity: 1; translate: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-reveal[data-motion-reveal], .motion-stagger > [data-motion-reveal] { animation: none; opacity: 1; translate: none; }
+}

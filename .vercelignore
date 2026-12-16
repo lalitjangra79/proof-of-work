@@ -1,0 +1,7 @@
+.env*
+.qa/
+db/
+sandbox/
+worker/
+compose.yaml
+Dockerfile

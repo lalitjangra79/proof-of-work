@@ -1,0 +1,8 @@
+.git
+.next
+node_modules
+.env*
+.qa
+**/__pycache__
+*.tsbuildinfo
+worker/*.test.ts
