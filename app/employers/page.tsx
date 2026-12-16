@@ -26,7 +26,7 @@ export default async function Employers({ searchParams }: { searchParams: Promis
           <h2 id="candidates-title">{filtered ? "Search results" : "Public profiles"}</h2>
           {matches.length > 0 && <p className="workspace-count">{matches.length} shown</p>}
         </div>
-        {matches.length ? <Reveal className="run-list workspace-enter" stagger>
+        {matches.length ? <Reveal className="run-list workspace-feed" stagger>
           {matches.map(match => <MotionLink className="run-row directory-row workspace-candidate" key={match.login} href={"/people/" + match.login}>
             <IdentityMark name={match.name} />
             <div className="workspace-candidate-info">

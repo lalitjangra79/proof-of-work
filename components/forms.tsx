@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState, type ReactNode, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Code2, FileCode2, Github } from "lucide-react";
+import { ArrowRight, Code2, FileCode2, Github, SlidersHorizontal } from "lucide-react";
 import { createRubric, createTask, submitSolution, type ActionState, type RubricOption } from "@/app/actions";
 import { runtimeDetails, runtimes, type Runtime } from "@/lib/runtimes";
 
@@ -25,7 +25,7 @@ export function SolutionForm({ slug, version, starter, runtime = "python" }: { s
   }
   return <form className="panel solution-form" action={action} onSubmit={preserveInput}>
     <div className="solution-header">
-      <div className="submission-icon"><FileCode2 size={20} aria-hidden="true" /></div>
+      <div className="workspace-icon"><FileCode2 size={20} aria-hidden="true" /></div>
       <h2 id="submission-title">Submit your solution</h2>
     </div>
     <fieldset disabled={pending} className="method-select">
@@ -33,11 +33,11 @@ export function SolutionForm({ slug, version, starter, runtime = "python" }: { s
       <label><input type="radio" name="mode" value="paste" checked={method === "paste"} onChange={() => setMethod("paste")} /><span><Code2 size={17} aria-hidden="true" /> Paste {label}</span></label>
       <label><input type="radio" name="mode" value="github" checked={method === "github"} onChange={() => setMethod("github")} /><span><Github size={17} aria-hidden="true" /> GitHub commit</span></label>
     </fieldset>
-    {method === "paste" ? <div className="solution-editor">
+    {method === "paste" ? <div className="solution-editor workspace-disclosure">
       <label htmlFor="solution-source"><Code2 size={15} aria-hidden="true" /> {filename}</label>
       <textarea id="solution-source" name="source" rows={12} spellCheck={false} autoCapitalize="none" autoCorrect="off" required value={source} onChange={event => setSource(event.target.value)} />
     </div> :
-      <div className="field-grid solution-repository">
+      <div className="field-grid solution-repository workspace-disclosure">
         <p className="form-note">Use a public repository owned by your GitHub account with <code>{filename}</code> at its root.</p>
         <label>Repository<input name="repository" placeholder="owner/repository" required autoComplete="off" value={repository} onChange={event => setRepository(event.target.value)} /></label>
         <label>Commit SHA<input name="commit" placeholder="Full 40-character SHA" required minLength={40} maxLength={40} autoComplete="off" value={commit} onChange={event => setCommit(event.target.value)} /></label>
@@ -63,7 +63,7 @@ function AdminForm({ actionFunction, button, children }: {
   actionFunction: (state: ActionState, form: FormData) => Promise<ActionState>; button: string; children: ReactNode;
 }) {
   const [state, action, pending] = useActionState(actionFunction, {});
-  return <form className="panel admin-form" action={action}>
+  return <form className="panel admin-form workspace-enter" action={action}>
     {children}<FormMessage state={state} />
     <button className="button button-primary" disabled={pending}>{pending ? "Saving…" : button}</button>
   </form>;
@@ -74,7 +74,7 @@ export function AdminForms({ rubrics }: { rubrics: RubricOption[] }) {
   const serverIds = new Set(rubrics.map(rubric => rubric.id));
   const availableRubrics = [...createdRubrics.filter(rubric => !serverIds.has(rubric.id)), ...rubrics];
 
-  return <div className="detail-grid admin-grid">
+  return <div className="admin-grid">
     <TaskForm rubrics={availableRubrics} />
     <RubricForm onCreated={rubric => setCreatedRubrics(previous => [rubric, ...previous])} />
   </div>;
@@ -88,10 +88,10 @@ function RubricForm({ onCreated }: { onCreated: (rubric: RubricOption) => void }
   }
 
   return <AdminForm actionFunction={saveRubric} button="Create rubric">
-    <h2>Create a rubric version</h2>
+    <div className="solution-header"><span className="workspace-icon"><SlidersHorizontal size={20} aria-hidden="true" /></span><h2>Create a rubric version</h2></div>
     <p>Weights are fixed at 60 / 20 / 10 / 10. Passing requires all public and hidden correctness tests.</p>
     <label>Version label<input name="label" required minLength={3} maxLength={100} placeholder="Python rubric v2" /></label>
-    <div className="field-grid columns">
+    <div className="field-grid admin-rule-fields">
       <label>Passing score<input name="pass" type="number" min={60} max={100} defaultValue={75} required /></label>
       <label>Lint penalty<input name="lint" type="number" min={1} max={20} defaultValue={2} required /></label>
       <label>Security penalty<input name="security" type="number" min={1} max={10} defaultValue={5} required /></label>
@@ -107,8 +107,9 @@ const fixtureTemplate = JSON.stringify([
 
 function TaskForm({ rubrics }: { rubrics: RubricOption[] }) {
   return <AdminForm actionFunction={createTask} button="Publish task version">
-    <h2>Publish a task version</h2><p>Publishing to an existing slug creates a new version for future submissions.</p>
-    <div className="field-grid columns">
+    <div className="solution-header"><span className="workspace-icon"><FileCode2 size={20} aria-hidden="true" /></span><h2>Publish a task version</h2></div>
+    <p>Publishing to an existing slug creates a new version for future submissions.</p>
+    <div className="field-grid admin-task-fields">
       <label>Slug<input name="slug" required maxLength={60} placeholder="lowercase-task-slug" /></label>
       <label>Title<input name="title" required maxLength={100} /></label>
       <label>Skill<input name="skill" required maxLength={60} /></label>

@@ -27,7 +27,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ logi
             <h2 id="profile-evidence-title">Evaluation evidence</h2>
             <p className="workspace-count">{candidate.evidence.length} {candidate.evidence.length === 1 ? "challenge" : "challenges"}</p>
           </div>
-          <Reveal className="stack workspace-enter" stagger>
+          <Reveal className="stack workspace-feed" stagger>
             {candidate.evidence.map(record => <details className="panel valid-evidence workspace-evidence" key={record.id} open={candidate.evidence.length === 1}>
               <summary>
                 <span><span className="evidence-title">{record.title}</span><span className="tag">{record.skill}</span></span>

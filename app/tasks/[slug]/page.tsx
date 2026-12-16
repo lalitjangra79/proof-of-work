@@ -49,7 +49,7 @@ export default async function TaskPage({ params }: { params: Promise<{ slug: str
       <section id="submit" className="challenge-submission workspace-enter" aria-labelledby="submission-title">
         {account ? <SolutionForm slug={task.slug} version={task.version} starter={task.starter} runtime={task.runtime} /> :
           <div className="panel submission-gate">
-            <div className="submission-icon"><FileCode2 size={20} aria-hidden="true" /></div>
+            <div className="workspace-icon"><FileCode2 size={20} aria-hidden="true" /></div>
             <h2 id="submission-title">Submit your solution</h2>
             <p>Sign in with GitHub to paste your solution or import it from a pinned commit.</p>
             <MotionLink className="button button-primary" href={"/sign-in?next=/tasks/" + slug}><Github size={17} aria-hidden="true" /> Sign in to submit</MotionLink>

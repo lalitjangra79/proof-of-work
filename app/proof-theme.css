@@ -6,6 +6,8 @@
   --proof-muted: #b0c2ca;
   --proof-ink-accent: #0b1b19;
   --proof-accent: #dff68d;
+  --proof-signal: #8edee6;
+  --proof-spectrum: linear-gradient(108deg, #e2f77f, #8bedd8 57%, #67c8f4 95%);
   background: var(--proof-ink);
   color: var(--proof-text);
 }
@@ -65,7 +67,7 @@ body:has(.proof-theme) .mobile-nav[open] .mobile-menu-close { display: block; }
   transition: transform var(--motion-hover) var(--motion-feedback), border-color var(--motion-fast) var(--motion-feedback), color var(--motion-fast) var(--motion-feedback);
 }
 .proof-theme .button svg, .proof-theme .text-link svg { transition: transform var(--motion-hover) var(--motion-settle); }
-.proof-theme .button-primary { color: var(--proof-ink-accent); background: var(--proof-accent); box-shadow: none; }
+.proof-theme .button-primary { color: var(--proof-ink-accent); background: var(--proof-spectrum); border-radius: 999px; box-shadow: none; }
 .proof-theme .button-outline { color: var(--proof-text); background: #16262e; border-color: #3e5b66; }
 .proof-theme .button-outline:hover { background: #1c333e; border-color: #8edee6; }
 .proof-theme .button::after {

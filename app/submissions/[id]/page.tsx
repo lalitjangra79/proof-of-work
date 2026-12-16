@@ -31,7 +31,7 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
     </WorkspaceIntro>
     <div className="frame workspace-body evaluation-workspace">
       <RefreshProgress active={active} />
-      <section className="panel evaluation-overview workspace-enter" aria-labelledby="evaluation-status-title">
+      <section className="panel evaluation-overview workspace-enter" aria-labelledby="evaluation-status-title" data-evaluation-status={record.status}>
         <div className="evaluation-summary" aria-live="polite" aria-atomic="true">
           <div className="evaluation-summary-copy">
             <h2 id="evaluation-status-title">Evaluation status</h2>

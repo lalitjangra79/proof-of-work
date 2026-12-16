@@ -41,7 +41,7 @@ export default async function Dashboard() {
           <h2 id="submissions-title">Submissions</h2>
           {history.length > 0 && <p className="workspace-count">{history.length} shown</p>}
         </div>
-        {history.length ? <Reveal className="run-list workspace-enter" stagger>
+        {history.length ? <Reveal className="run-list workspace-feed" stagger>
           {history.map(record => <MotionLink className="run-row dashboard-run" key={record.id} href={"/submissions/" + record.id}>
             <div><strong>{record.title}</strong><p>{formatDate(record.created_at)} · Version {record.task_version}</p></div>
             <Status status={record.status} />

@@ -2,7 +2,6 @@
   --landing-ink: #080f15;
   --landing-line: #29434a;
   --landing-caption: #a7c4cc;
-  --landing-spectrum: linear-gradient(108deg, #e2f77f, #8bedd8 57%, #67c8f4 95%);
   background: var(--landing-ink);
 }
 .landing-hero {
@@ -55,14 +54,13 @@
   animation-delay: var(--motion-stagger);
 }
 .headline-mask:nth-child(2) > span { animation-delay: calc(var(--motion-stagger) * 2); }
-.headline-accent > span { color: #8bedd8; background: var(--landing-spectrum); background-clip: text; -webkit-text-fill-color: transparent; }
+.headline-accent > span { color: #8bedd8; background: var(--proof-spectrum); background-clip: text; -webkit-text-fill-color: transparent; }
 .landing-lead, .landing-section-copy { max-width: 35rem; font-size: clamp(1rem, 1.35vw, 1.15rem); line-height: 1.7; color: var(--landing-caption); text-wrap: pretty; }
 .landing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.6rem; }
 .landing-enter { animation: proof-rise var(--motion-content) var(--motion-settle) both; }
 .landing-lead { animation-delay: calc(var(--motion-stagger) * 4); }
 .landing-actions { animation-delay: calc(var(--motion-stagger) * 5); }
 .landing-page .button { border-radius: 999px; }
-.landing-page .button-primary { background: var(--landing-spectrum); color: #061a21; }
 .landing-page .button-outline { background: #10212b; border-color: #3a616b; }
 .landing-page .button-outline:hover { background: #172e39; border-color: #8edee6; }
 @keyframes landing-headline {
