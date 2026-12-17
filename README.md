@@ -2,6 +2,8 @@
 
 Proof of Work evaluates practical engineering tasks and gives candidates evidence they can share with employers. The catalog includes Python, JavaScript, and React challenges.
 
+[Open the live Proof of Work site](https://try-proof-of-work.vercel.app/)
+
 ## Run locally
 
 Requirements are Node.js 22+, Docker with Linux containers, and Docker Compose. The stack uses PostgreSQL 17.
