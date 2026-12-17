@@ -11,7 +11,6 @@ const vertexShader = /* glsl */ `
   attribute vec2 aSample;
   uniform float uProgress;
   uniform float uPageProgress;
-  uniform float uArrival;
   uniform float uTime;
   uniform float uLogoSize;
   uniform float uLogoDot;
@@ -37,22 +36,20 @@ const vertexShader = /* glsl */ `
     float edge = smoothstep(-0.33, 0.33, position.x + position.y * 0.27);
     float release = mix(0.018, 0.43, edge) + seed * 0.13;
     float loose = smoothstep(release, mix(0.69, 0.985, edge) + seed * 0.015, uProgress);
-    float gather = uArrival * (1.0 - loose);
     vec3 base = position * uLogoSize;
     vec3 fine = wind(vec3(position.xy * 15.0, seed * 3.2), uTime);
-    vec3 current = wind(aDrift * 2.4 + vec3(uPageProgress * 2.8, -uPageProgress * 2.0, position.y), uTime + seed * 1.15);
-    vec3 local = base + fine * min(1.12, uLogoSize * 0.0026)
-      + (aDrift * vec3(0.78, 0.66, 0.75) + current * 0.39) * uLogoSize * 0.43 * gather;
+    vec3 current = wind(aDrift * 2.4 + vec3(uPageProgress * 1.25, -uPageProgress, position.y), uTime + seed * 1.15);
+    vec3 local = base + fine * min(0.72, uLogoSize * 0.0016);
 
     float depth = smoothstep(-0.75, 0.85, aDrift.z + current.z * 0.3);
-    float spark = smoothstep(0.78, 0.99, seed) * (0.68 + 0.32 * sin(uTime * 1.6 + seed * 49.0));
+    float spark = smoothstep(0.78, 0.99, seed);
     vec3 lit = mix(aLogoColor * 0.76, vec3(0.49, 1.0, 0.82), depth * 0.43 + spark * 0.44);
     // The detached points recede into the artwork behind the page content.
     vColor = mix(aLogoColor, lit, loose);
-    vOpacity = mix(aSample.y, 0.32 + depth * 0.39 + spark * 0.23, loose) * (1.0 - gather * 0.48);
-    vLoose = max(loose, gather * 0.82);
+    vOpacity = mix(aSample.y, 0.18 + depth * 0.27 + spark * 0.14, loose);
+    vLoose = loose;
     vec4 logoEye = modelViewMatrix * vec4(local, 1.0);
-    vec2 field = uViewportHalf * (aDrift.xy + current.xy * (0.13 + seed * 0.09));
+    vec2 field = uViewportHalf * (aDrift.xy + current.xy * (0.10 + seed * 0.05));
     float fieldDepth = uCameraZ - min(uViewportHalf.x, uViewportHalf.y) * (aDrift.z * 0.54 + current.z * 0.19);
     // Compensate for perspective so near and far particles both fill the viewport.
     vec4 fieldEye = vec4(field * (fieldDepth / uCameraZ), -fieldDepth, 1.0);
@@ -63,7 +60,7 @@ const vertexShader = /* glsl */ `
       float distance = length(delta);
       float force = 1.0 - smoothstep(0.0, uPointerRadius, distance);
       eye.xy += delta / max(5.0, distance) * force * force * uPointerStrength
-        * (22.0 + loose * 19.0) / perspective;
+        * (13.0 + loose * 8.0) / perspective;
     }
     vec2 remaining = uViewportHalf - abs(eye.xy * perspective);
     vOpacity *= mix(1.0, smoothstep(0.0, 16.0, min(remaining.x, remaining.y)), vLoose);
@@ -176,7 +173,6 @@ export function mountLogoParticles(page: HTMLElement, logo: HTMLImageElement, co
   const uniforms = {
     uProgress: { value: 0 },
     uPageProgress: { value: 0 },
-    uArrival: { value: 0 },
     uTime: { value: 0 },
     uLogoSize: { value: 1 },
     uLogoDot: { value: 1 },
@@ -194,8 +190,6 @@ export function mountLogoParticles(page: HTMLElement, logo: HTMLImageElement, co
   scene.add(points);
 
   const mobile = count < 5000;
-  const animateArrival = scrollY < 24;
-  const fallbackVisible = Number(getComputedStyle(logo).opacity) > 0.12;
   const pointer = new Vector2();
   let width = 1;
   let height = 1;
@@ -232,13 +226,7 @@ export function mountLogoParticles(page: HTMLElement, logo: HTMLImageElement, co
 
   function render(milliseconds: number) {
     const elapsed = lastTime === undefined ? 0 : Math.min(0.05, (milliseconds - lastTime) / 1000);
-    uniforms.uTime.value += elapsed;
-    if (animateArrival) {
-      const time = uniforms.uTime.value;
-      // If the fallback painted first, match its contour before loosening the particles.
-      const lift = fallbackVisible ? 0.46 * Math.pow(Math.min(1, time / 0.32), 2) : 1;
-      uniforms.uArrival.value = lift * Math.pow(Math.max(0, 1 - time / 1.48), 2);
-    }
+    uniforms.uTime.value += elapsed * 0.24;
     uniforms.uPointer.value.lerp(pointer, 1 - Math.exp(-elapsed * 20));
     const pointerTarget = milliseconds - pointerTime < 720 ? 1 : 0;
     uniforms.uPointerStrength.value = mix(uniforms.uPointerStrength.value, pointerTarget, 1 - Math.exp(-elapsed * 9));

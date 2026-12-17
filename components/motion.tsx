@@ -24,7 +24,8 @@ export function MotionLink({ href, replace, scroll, navItem, ...props }: MotionL
   return <Link aria-current={selected ? "page" : undefined} {...props} href={href} replace={replace} scroll={scroll} onNavigate={event => {
     if (!href.startsWith("/") || href.startsWith("//") || matchMedia(reducedMotion).matches) return;
     const currentPath = location.pathname;
-    if (new URL(href, location.origin).pathname === currentPath) return;
+    const nextPath = new URL(href, location.origin).pathname;
+    if (nextPath === currentPath || nextPath === "/" || currentPath === "/") return;
 
     const curtain = document.querySelector<HTMLElement>(".route-curtain");
     if (!curtain?.animate) return;

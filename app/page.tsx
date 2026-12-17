@@ -46,12 +46,12 @@ export default async function Home() {
         <div className="landing-approach-copy">
           <p className="landing-kicker">The approach</p>
           <h2 id="evaluation-title">
-            <span data-approach-line>Every score</span>{" "}
-            <span className="landing-accent" data-approach-line>has a trail.</span>
+            <span>Every score</span>{" "}
+            <span className="landing-accent">has a trail.</span>
           </h2>
           <div className="landing-approach-text">
-            <p data-approach-line>We record the submitted code, test outcomes, and rubric version behind each result.</p>
-            <p data-approach-line>The rubric determines pass or fail. Optional AI feedback explains where you can improve.</p>
+            <p>We record the submitted code, test outcomes, and rubric version behind each result.</p>
+            <p>The rubric determines pass or fail. Optional AI feedback explains where you can improve.</p>
           </div>
         </div>
         <dl className="landing-rubric" aria-label="Scoring weights">

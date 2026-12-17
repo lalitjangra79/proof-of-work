@@ -12,7 +12,7 @@ body:has(.scroll-landing) {
 body:has(.scroll-landing) .site-header {
   background: var(--scroll-hero-ink);
   border-bottom-color: #7ce4db23;
-  transition: background-color var(--motion-navigation), backdrop-filter var(--motion-navigation);
+  transition: background-color var(--motion-navigation);
 }
 body:has(.scroll-landing) .site-header::before { display: none; }
 body:has(.scroll-landing) .site-header[data-proof-scrolled="true"] {
@@ -43,7 +43,6 @@ body:has(.scroll-landing) .site-header .header-action { background: #101f24; bor
   align-items: center;
 }
 .scroll-hero-copy { padding-block: clamp(3rem, 11vh, 7.5rem); }
-.scroll-hero-copy:focus-within, .scroll-hero-footer:focus-within { opacity: 1 !important; }
 .scroll-hero-label, .scroll-hero-cue {
   color: var(--scroll-hero-accent);
   font: 600 .73rem/1.45 var(--mono);
@@ -82,10 +81,6 @@ body:has(.scroll-landing) .site-header .header-action { background: #101f24; bor
   aspect-ratio: 1;
 }
 .scroll-hero-logo { object-fit: contain; }
-@media (prefers-reduced-motion: no-preference) {
-  .scroll-hero-logo { animation: logo-fallback-in var(--motion-fast) var(--motion-settle) var(--motion-stage) both; }
-}
-@keyframes logo-fallback-in { from { opacity: 0; } to { opacity: 1; } }
 .logo-morph-canvas {
   position: fixed;
   inset: 0;
