@@ -17,7 +17,7 @@ export default async function Tasks() {
         <h2 id="catalog-title">Available challenges</h2>
         <p className="workspace-count">{challenges.length} available</p>
       </div>
-      {challenges.length ? <Reveal className="task-grid workspace-feed" stagger>
+      {challenges.length ? <Reveal className="task-grid workspace-feed catalog-grid" stagger>
         {challenges.map(task => <TaskCard task={task} key={task.slug} />)}
       </Reveal> : <EmptyState title="No challenges published"><p>Check back for new challenges.</p></EmptyState>}
     </section>

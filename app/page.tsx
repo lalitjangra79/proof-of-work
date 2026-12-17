@@ -7,6 +7,7 @@ import { ScrollHero } from "@/components/scroll-hero";
 import { LandingMotion } from "@/components/landing-motion";
 import "./landing.css";
 import "./scroll-hero.css";
+import "./cinematic.css";
 
 export default async function Home() {
   const challenges = (await catalog()).slice(0, 4);
@@ -27,13 +28,13 @@ export default async function Home() {
           </div>
           <div className="landing-deck-controls" role="group" aria-label="Choose a featured challenge">
             {challenges.map((task, index) => <button
-              type="button" key={task.slug} data-card-step={index} aria-label={`Show challenge ${cardNumber(index)}. ${task.title}`}
-            >{cardNumber(index)}</button>)}
+              type="button" key={task.slug} data-card-step={index} aria-label={`${cardNumber(index)} ${task.title}`}
+            ><span>{cardNumber(index)}</span>{" "}<strong>{task.title}</strong><ArrowUpRight size={16} aria-hidden="true" /></button>)}
           </div>
           <ol className="landing-deck" role="list">
             {challenges.map((task, index) => <li data-featured-card key={task.slug}>
               <span className="landing-card-number" aria-hidden="true">{cardNumber(index)}</span>
-              <TaskCard task={task} />
+              <TaskCard task={task} featured />
             </li>)}
           </ol>
         </div>
@@ -58,6 +59,7 @@ export default async function Home() {
             <dt>{dimension.title}</dt>
             <dd className="landing-rubric-weight">{dimension.weight}<small>%</small></dd>
             <dd className="landing-rubric-detail">{dimension.detail}</dd>
+            <dd className="landing-rubric-meter" aria-hidden="true"><span style={{ width: `${dimension.weight}%` }} /></dd>
           </div>)}
         </dl>
       </div>
@@ -65,12 +67,16 @@ export default async function Home() {
 
     <section className="landing-cta" aria-labelledby="closing-title">
       <div className="frame landing-cta-body">
-        <p className="landing-kicker">Get started</p>
-        <h2 id="closing-title">Let your work speak<span className="landing-accent">.</span></h2>
-        <p className="landing-cta-copy">Take on a challenge and build a record of your skills, or find candidates whose work you can verify.</p>
-        <div className="landing-cta-links">
-          <MotionLink className="button button-primary" href="/tasks">Explore challenges <ArrowRight size={17} aria-hidden="true" /></MotionLink>
-          <MotionLink className="button button-outline" href="/employers">Search candidates <ArrowUpRight size={16} aria-hidden="true" /></MotionLink>
+        <div>
+          <p className="landing-kicker">Get started</p>
+          <h2 id="closing-title">Let your work speak<span className="landing-accent">.</span></h2>
+        </div>
+        <div className="landing-cta-action">
+          <p className="landing-cta-copy">Take on a challenge and build a record of your skills, or find candidates whose work you can verify.</p>
+          <div className="landing-cta-links">
+            <MotionLink className="button button-primary" href="/tasks">Explore challenges <ArrowRight size={17} aria-hidden="true" /></MotionLink>
+            <MotionLink className="button button-outline" href="/employers">Search candidates <ArrowUpRight size={16} aria-hidden="true" /></MotionLink>
+          </div>
         </div>
       </div>
     </section>

@@ -14,27 +14,29 @@ function timeInMilliseconds(styles: CSSStyleDeclaration, property: string) {
   return time.endsWith("ms") ? value : value * 1000;
 }
 
-type MotionLinkProps = Omit<ComponentProps<typeof Link>, "href" | "onNavigate"> & { href: string };
+type MotionLinkProps = Omit<ComponentProps<typeof Link>, "href" | "onNavigate"> & { href: string; navItem?: boolean };
 
-export function MotionLink({ href, replace, scroll, ...props }: MotionLinkProps) {
+export function MotionLink({ href, replace, scroll, navItem, ...props }: MotionLinkProps) {
   const router = useRouter();
+  const pathname = usePathname();
+  const selected = navItem && (pathname === href || pathname?.startsWith(href + "/"));
 
-  return <Link {...props} href={href} replace={replace} scroll={scroll} onNavigate={event => {
+  return <Link aria-current={selected ? "page" : undefined} {...props} href={href} replace={replace} scroll={scroll} onNavigate={event => {
     if (!href.startsWith("/") || href.startsWith("//") || matchMedia(reducedMotion).matches) return;
     const currentPath = location.pathname;
     if (new URL(href, location.origin).pathname === currentPath) return;
 
-    const page = document.querySelector<HTMLElement>("main#content");
-    if (!page?.animate) return;
-    const styles = getComputedStyle(page);
+    const curtain = document.querySelector<HTMLElement>(".route-curtain");
+    if (!curtain?.animate) return;
+    const styles = getComputedStyle(curtain);
     const duration = timeInMilliseconds(styles, "--motion-route-out");
     const resetAfter = timeInMilliseconds(styles, "--motion-route-reset");
     if (!Number.isFinite(duration) || !Number.isFinite(resetAfter)) return;
     event.preventDefault();
     cancelDeparture?.();
-    const animation = page.animate([
-      { opacity: 1, transform: "none" },
-      { opacity: .46, transform: "translate3d(0, -8px, 0)" },
+    const animation = curtain.animate([
+      { transform: "scaleY(0)", transformOrigin: "bottom" },
+      { transform: "scaleY(1)", transformOrigin: "bottom" },
     ], { duration, easing: styles.getPropertyValue("--motion-exit").trim(), fill: "forwards" });
     let timer = 0;
     let cancelled = false;
@@ -50,7 +52,7 @@ export function MotionLink({ href, replace, scroll, ...props }: MotionLinkProps)
       if (navigated || cancelled) return;
       navigated = true;
       clearTimeout(timer);
-      if (!page.isConnected || location.pathname !== currentPath) { cancel(); return; }
+      if (!curtain.isConnected || location.pathname !== currentPath) { cancel(); return; }
       if (replace) router.replace(href, { scroll });
       else router.push(href, { scroll });
       timer = window.setTimeout(cancel, resetAfter);
@@ -67,15 +69,16 @@ export function SiteMotion() {
   useLayoutEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
+    const covered = Boolean(cancelDeparture);
     cancelDeparture?.();
-    const page = document.querySelector<HTMLElement>("main#content");
-    if (!page?.animate || matchMedia(reducedMotion).matches) return;
-    const styles = getComputedStyle(page);
+    const curtain = document.querySelector<HTMLElement>(".route-curtain");
+    if (!covered || !curtain?.animate || matchMedia(reducedMotion).matches) return;
+    const styles = getComputedStyle(curtain);
     const duration = timeInMilliseconds(styles, "--motion-route-in");
     if (!Number.isFinite(duration)) return;
-    const animation = page.animate([
-      { opacity: .46, transform: "translate3d(0, 9px, 0)" },
-      { opacity: 1, transform: "none" },
+    const animation = curtain.animate([
+      { transform: "scaleY(1)", transformOrigin: "top" },
+      { transform: "scaleY(0)", transformOrigin: "top" },
     ], {
       duration,
       easing: styles.getPropertyValue("--motion-settle").trim(),
@@ -86,21 +89,42 @@ export function SiteMotion() {
   useEffect(() => {
     const header = document.querySelector<HTMLElement>(".site-header");
     if (!header) return;
+    const meter = header.querySelector<HTMLElement>(".page-scroll-meter");
+    const main = document.querySelector("main");
+    const motion = matchMedia(reducedMotion);
+    let frame = 0;
+    let distance = 0;
     let scrolled: boolean | undefined;
     const update = () => {
+      frame = 0;
       const next = scrollY >= 48;
-      if (next === scrolled) return;
-      scrolled = next;
-      header.dataset.proofScrolled = String(next);
+      if (next !== scrolled) {
+        scrolled = next;
+        header.dataset.proofScrolled = String(next);
+      }
+      if (meter && !motion.matches) meter.style.transform = `scaleX(${distance ? Math.min(1, Math.max(0, scrollY / distance)) : 0})`;
     };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const measure = () => {
+      distance = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      schedule();
+    };
+    const observer = new ResizeObserver(measure);
+    if (main) observer.observe(main);
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", measure);
+    motion.addEventListener("change", measure);
     return () => {
-      window.removeEventListener("scroll", update);
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", measure);
+      motion.removeEventListener("change", measure);
       delete header.dataset.proofScrolled;
     };
   }, []);
-  return null;
+  return <div className="route-curtain" aria-hidden="true" />;
 }
 
 export function Reveal({ children, className = "", stagger = false }: { children: ReactNode; className?: string; stagger?: boolean }) {

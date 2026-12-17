@@ -5,6 +5,7 @@ import "./globals.css";
 import "./motion.css";
 import "./proof-theme.css";
 import "./workspace.css";
+import "./studio.css";
 import { Footer, Header } from "@/components/site";
 import { SiteMotion } from "@/components/motion";
 

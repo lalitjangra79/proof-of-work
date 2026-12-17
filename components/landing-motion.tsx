@@ -15,23 +15,27 @@ function animateHero(page: HTMLElement, pinStart: () => string) {
     scrollTrigger: { trigger: hero, start: pinStart, end: "bottom 24%", scrub: true },
   })
     .to(select(".scroll-hero-copy"), { y: -104, opacity: 0, duration: 1 }, 0)
+    .to(select(".hero-scenery"), { yPercent: 12, scale: 1.14, duration: 1 }, 0)
     .to(select(".scroll-hero-footer"), { y: -12, opacity: 0, duration: 0.48 }, 0.08);
 }
 
-function animateCards(page: HTMLElement, lenis: Lenis, pinStart: () => string, compact: boolean, canPin: boolean) {
+function animateCards(page: HTMLElement, lenis: Lenis, pinStart: () => string, canPin: boolean) {
   const stage = page.querySelector<HTMLElement>("[data-card-stage]");
   if (!stage) return;
   const cards = [...stage.querySelectorAll<HTMLElement>("[data-featured-card]")];
   if (!canPin || cards.length < 2) {
     for (const card of cards) {
-      gsap.from(card, { y: 24, opacity: 0.76, ease: "none", scrollTrigger: { trigger: card, start: "top 96%", end: "top 64%", scrub: true } });
+      const image = card.querySelector(".card-art img");
+      if (image) gsap.from(image, { scale: 1.14, ease: "none", scrollTrigger: { trigger: card, start: "top 96%", end: "top 58%", scrub: true } });
     }
     return;
   }
 
-  stage.dataset.deckMode = compact ? "stack" : "row";
+  stage.dataset.deckMode = "stack";
   const buttons = [...stage.querySelectorAll<HTMLButtonElement>("[data-card-step]")];
-  gsap.set(cards.slice(1), { autoAlpha: 0, x: compact ? 30 : 40 });
+  const shut = "inset(0 100% 0 0)";
+  const open = "inset(0 0% 0 0)";
+  gsap.set(cards.slice(1), { visibility: "hidden", clipPath: shut });
 
   const timeline = gsap.timeline({
     defaults: { ease: "none" },
@@ -44,17 +48,17 @@ function animateCards(page: HTMLElement, lenis: Lenis, pinStart: () => string, c
       scrub: true,
     },
   });
-  timeline.from(cards[0], { opacity: 0.84, y: 16, duration: 0.46 }, 0).addLabel("card-0", 0.56);
+  timeline.addLabel("card-0", 0.56);
 
   cards.slice(1).forEach((card, offset) => {
     const index = offset + 1;
-    if (compact) timeline.to(cards[index - 1], { x: -32, autoAlpha: 0, duration: 0.34 }, index - 0.22);
-    timeline.to(card, { x: 0, autoAlpha: 1, duration: 0.46 }, index - 0.05).addLabel(`card-${index}`, index + 0.54);
+    timeline.set(card, { visibility: "visible" }, index - 0.17)
+      .to(card, { clipPath: open, duration: 0.34 }, index - 0.17)
+      .set(cards[index - 1], { visibility: "hidden" }, index + 0.17)
+      .addLabel(`card-${index}`, index + 0.54);
   });
   // Leave time to read the final card before the section releases.
   timeline.to({}, { duration: 0.55 });
-
-  if (!compact) return () => { delete stage.dataset.deckMode; };
 
   let activeIndex = -1;
   function updateActive() {
@@ -94,14 +98,16 @@ export function LandingMotion({ children }: { children: ReactNode }) {
     if (!page) return;
     const header = document.querySelector<HTMLElement>(".site-header");
     const pinStart = () => `top top+=${header?.offsetHeight ?? 0}`;
+    const hash = location.hash;
+    const section = hash === "#challenges" || hash === "#evaluation" ? page.querySelector<HTMLElement>(hash) : null;
     gsap.registerPlugin(ScrollTrigger, SplitText);
 
     const media = gsap.matchMedia();
     media.add({
       motion: "(prefers-reduced-motion: no-preference)",
-      compact: "(max-width: 1039px)",
       tall: "(min-height: 650px)",
       mobileParticles: "(max-width: 760px)",
+      tabletParticles: "(min-width: 761px) and (max-width: 1039px)",
     }, context => {
       if (!context.conditions?.motion) return;
       const lenis = new Lenis({ lerp: 0.12, stopInertiaOnNavigate: true });
@@ -109,7 +115,7 @@ export function LandingMotion({ children }: { children: ReactNode }) {
       gsap.ticker.add(frame);
       const unsubscribe = lenis.on("scroll", ScrollTrigger.update);
       const logo = page.querySelector<HTMLImageElement>(".scroll-hero-logo");
-      const particleCount = context.conditions.mobileParticles ? 2500 : 6000;
+      const particleCount = context.conditions.mobileParticles ? 3600 : context.conditions.tabletParticles ? 6200 : 9600;
       let disposed = false;
       let teardownParticles: (() => void) | undefined;
       if (logo) {
@@ -119,23 +125,27 @@ export function LandingMotion({ children }: { children: ReactNode }) {
       }
 
       animateHero(page, pinStart);
-      const teardownCards = animateCards(page, lenis, pinStart, context.conditions.compact, context.conditions.tall);
+      const teardownCards = animateCards(page, lenis, pinStart, context.conditions.tall);
       const approach = page.querySelector<HTMLElement>(".landing-approach-copy");
       const approachSplit = approach && SplitText.create(approach.querySelectorAll("[data-approach-line]"), {
         type: "lines",
         tag: "span",
         linesClass: "landing-approach-line",
+        mask: "lines",
         autoSplit: true,
         aria: "none",
         onSplit: split => gsap.from(split.lines, {
-          y: 28, opacity: 0.61, stagger: 0.22, ease: "none",
+          yPercent: 103, stagger: 0.12, ease: "none",
           scrollTrigger: { trigger: approach, start: "top 89%", end: "center 47%", scrub: true },
         }),
       });
+      const meters = page.querySelectorAll(".landing-rubric-meter > span");
+      gsap.from(meters, { scaleX: 0, stagger: 0.1, ease: "none",
+        scrollTrigger: { trigger: ".landing-rubric", start: "top 90%", end: "center 48%", scrub: true } });
       const cta = page.querySelector<HTMLElement>(".landing-cta-body");
       if (cta) {
-        gsap.from(cta, {
-          y: 24, opacity: 0.76, ease: "none",
+        gsap.from(cta.children, {
+          y: 28, clipPath: "inset(0 0 100% 0)", stagger: 0.15, ease: "none",
           scrollTrigger: { trigger: cta, start: "top 96%", end: "top 62%", scrub: true },
         });
       }
@@ -153,7 +163,14 @@ export function LandingMotion({ children }: { children: ReactNode }) {
       };
     }, page);
 
-    return () => media.revert();
+    // Resolve incoming section links after the scroll layout has added pin spacing.
+    const anchorFrame = section && requestAnimationFrame(() => {
+      if (location.hash === hash) section.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => {
+      if (anchorFrame) cancelAnimationFrame(anchorFrame);
+      media.revert();
+    };
   }, []);
 
   return <div className="proof-theme landing-page scroll-landing" data-landing-page ref={root}>{children}</div>;

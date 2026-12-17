@@ -3,10 +3,10 @@
   --motion-hover: 240ms;
   --motion-menu: 320ms;
   --motion-navigation: 280ms;
-  --motion-route-out: 160ms;
-  --motion-route-in: 420ms;
+  --motion-route-out: 145ms;
+  --motion-route-in: 425ms;
   --motion-route-reset: 2400ms;
-  --motion-content: 760ms;
+  --motion-content: 620ms;
   --motion-headline: 920ms;
   --motion-stage: 1320ms;
   --motion-stagger: 90ms;
@@ -21,7 +21,7 @@
 .motion-stagger > :nth-child(3) { --reveal-order: 2; }
 .motion-stagger > :nth-child(n + 4) { --reveal-order: 3; }
 .motion-reveal[data-motion-reveal="ready"],
-.motion-stagger > [data-motion-reveal="ready"] { opacity: var(--motion-reveal-opacity, .82); translate: 0 24px; }
+.motion-stagger > [data-motion-reveal="ready"] { translate: 0 16px; }
 .motion-reveal[data-motion-reveal="visible"],
 .motion-stagger > [data-motion-reveal="visible"] {
   animation: proof-section-in var(--motion-content) var(--motion-settle) both;
@@ -33,7 +33,7 @@
   translate: none;
   animation: none;
 }
-@keyframes proof-section-in { from { opacity: var(--motion-reveal-opacity, .82); translate: 0 24px; } to { opacity: 1; translate: none; } }
+@keyframes proof-section-in { from { clip-path: inset(0 0 14% 0); translate: 0 16px; } to { clip-path: inset(0); translate: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .motion-reveal[data-motion-reveal], .motion-stagger > [data-motion-reveal] { animation: none; opacity: 1; translate: none; }

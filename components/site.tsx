@@ -21,15 +21,15 @@ const navigation = [
 export async function Header() {
   let account = null;
   try { account = await session(); } catch { /* Public navigation remains available during a database interruption. */ }
-  const links = navigation.map(link => <MotionLink key={link.href} href={link.href}>{link.name}</MotionLink>);
-  return <header className="site-header"><div className="frame header-inner">
+  const links = navigation.map(link => <MotionLink key={link.href} href={link.href} navItem>{link.name}</MotionLink>);
+  return <header className="site-header"><span className="page-scroll-meter" aria-hidden="true" /><div className="frame header-inner">
     <Brand />
-    <nav className="desktop-nav" aria-label="Main navigation">{links}{account && isAdmin(account) && <MotionLink href="/admin">Admin</MotionLink>}</nav>
-    <MotionLink className="button button-small button-outline header-action" href={account ? "/dashboard" : "/sign-in"}>
+    <nav className="desktop-nav" aria-label="Main navigation">{links}{account && isAdmin(account) && <MotionLink href="/admin" navItem>Admin</MotionLink>}</nav>
+    <MotionLink className="button button-small button-outline header-action" href={account ? "/dashboard" : "/sign-in"} navItem>
       {account ? "Dashboard" : <><Github size={15} aria-hidden="true" /> Sign in</>}
     </MotionLink>
-    <MobileNav>{links}{account && isAdmin(account) && <MotionLink href="/admin">Admin</MotionLink>}
-      <MotionLink href={account ? "/dashboard" : "/sign-in"}>{account ? "Dashboard" : "Sign in"}</MotionLink>
+    <MobileNav>{links}{account && isAdmin(account) && <MotionLink href="/admin" navItem>Admin</MotionLink>}
+      <MotionLink href={account ? "/dashboard" : "/sign-in"} navItem>{account ? "Dashboard" : "Sign in"}</MotionLink>
     </MobileNav>
   </div></header>;
 }
@@ -57,12 +57,12 @@ const taskImages: Record<string, string> = {
   "build-a-service-status-panel": "/art/status-panel.webp",
 };
 
-export function TaskCard({ task }: { task: Task }) {
+export function TaskCard({ task, featured = false }: { task: Task; featured?: boolean }) {
   const artwork = taskImages[task.slug];
   const { label } = runtimeDetails[task.runtime ?? "python"];
-  return <MotionLink className="task-card" href={"/tasks/" + task.slug}>
+  return <MotionLink className={"task-card" + (featured ? " featured-task" : "")} href={"/tasks/" + task.slug}>
     <div className="card-art" aria-hidden="true">
-      {artwork ? <Image src={artwork} alt="" fill sizes="(max-width: 700px) 95vw, (max-width: 1050px) 50vw, 370px" /> : <Box size={46} />}
+      {artwork ? <Image src={artwork} alt="" fill sizes={featured ? "(max-width: 760px) 93vw, 46vw" : "(max-width: 700px) 95vw, (max-width: 1050px) 50vw, 370px"} /> : <Box size={46} />}
       <span className="tag card-language">{label}</span>
     </div>
     <div className="card-copy">
