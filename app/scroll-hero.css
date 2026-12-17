@@ -95,12 +95,7 @@ body:has(.logo-morph-canvas[data-ready]) .scroll-hero-logo { visibility: hidden;
 body:has(.logo-morph-canvas[data-ready]) .scroll-hero { isolation: auto; }
 body:has(.logo-morph-canvas[data-ready]) .scroll-hero::before { z-index: 0; }
 body:has(.logo-morph-canvas[data-ready]) :is(.scroll-hero-copy, .scroll-hero-footer, .landing-cta-body) { z-index: 2; }
-.landing-challenges .landing-stage { position: relative; }
-body:has(.logo-morph-canvas[data-ready]) .landing-stage { z-index: 2; }
 body:has(.logo-morph-canvas[data-ready]) :is(.landing-approach-grid, .footer-inner) { position: relative; z-index: 2; }
-/* Keep the pinned deck in front of the canvas while retaining its background underneath. */
-body:has(.logo-morph-canvas[data-ready]) .landing-stage { background: transparent; }
-body:has(.logo-morph-canvas[data-ready]) .landing-challenges { background: radial-gradient(ellipse at 100% 12%, #10282b, transparent 64%) fixed, #060d12; }
 .scroll-hero-footer {
   gap: 1.15rem;
   min-height: 71px;

@@ -5,65 +5,7 @@ import gsap from "gsap";
 import CustomEase from "gsap/CustomEase";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-
-function animateCards(page: HTMLElement, lenis: Lenis, pinStart: () => string, canPin: boolean) {
-  const stage = page.querySelector<HTMLElement>("[data-card-stage]");
-  if (!stage) return;
-  const cards = [...stage.querySelectorAll<HTMLElement>("[data-featured-card]")];
-  if (!canPin || cards.length < 2) return;
-
-  stage.dataset.deckMode = "stack";
-  const buttons = [...stage.querySelectorAll<HTMLButtonElement>("[data-card-step]")];
-  const deckLength = cards.length - 1 + 0.72;
-  let activeIndex = -1;
-  const updateActive = (trigger: ScrollTrigger) => {
-    const nextIndex = Math.min(cards.length - 1, Math.floor(trigger.progress * deckLength));
-    if (activeIndex === nextIndex) return;
-    const entering = activeIndex >= 0 && trigger.isActive;
-    activeIndex = nextIndex;
-    cards.forEach((card, index) => {
-      const selected = index === nextIndex;
-      card.inert = !selected;
-      card.toggleAttribute("data-slide-active", selected);
-      card.toggleAttribute("data-slide-entering", entering && selected);
-    });
-    buttons.forEach((button, index) => {
-      if (index === nextIndex) button.setAttribute("aria-current", "step");
-      else button.removeAttribute("aria-current");
-    });
-  };
-  const trigger = ScrollTrigger.create({
-    trigger: stage,
-    start: pinStart,
-    end: () => `+=${cards.length * Math.round(Math.min(innerHeight * 0.28, 235))}`,
-    pin: true,
-    anticipatePin: 1,
-    onUpdate: updateActive,
-    onRefresh: updateActive,
-  });
-  updateActive(trigger);
-
-  const jumpToCard = (event: MouseEvent) => {
-    const button = event.target instanceof Element && event.target.closest<HTMLButtonElement>("[data-card-step]");
-    if (!button) return;
-    const index = Number(button.dataset.cardStep);
-    const progress = (index + 0.54) / deckLength;
-    lenis.scrollTo(trigger.start + (trigger.end - trigger.start) * progress, { immediate: true });
-    ScrollTrigger.update();
-  };
-  stage.addEventListener("click", jumpToCard);
-
-  return () => {
-    stage.removeEventListener("click", jumpToCard);
-    cards.forEach(card => {
-      card.inert = false;
-      card.removeAttribute("data-slide-active");
-      card.removeAttribute("data-slide-entering");
-    });
-    buttons.forEach(button => button.removeAttribute("aria-current"));
-    delete stage.dataset.deckMode;
-  };
-}
+import { mountChallengeShowcase } from "./challenge-showcase-motion";
 
 function revealSections(page: HTMLElement) {
   const ease = CustomEase.create("", "0.22,1,0.36,1");
@@ -80,12 +22,6 @@ function revealSections(page: HTMLElement) {
       scrollTrigger: { trigger, start: "top 92%", once: true },
     });
   };
-  const stage = page.querySelector("[data-card-stage]");
-  const stack = stage?.hasAttribute("data-deck-mode");
-  reveal(stage, [...page.querySelectorAll(stack ? ".landing-stage-head, .landing-deck-controls, .landing-deck" : ".landing-stage-head")]);
-  if (!stack) {
-    page.querySelectorAll("[data-featured-card]").forEach((card, index) => reveal(card, [card], index * 0.035));
-  }
   const approach = page.querySelector(".landing-approach-copy");
   reveal(approach, [...page.querySelectorAll(".landing-approach-copy > .landing-kicker, .landing-approach-copy > h2, .landing-approach-text > p")]);
   reveal(page.querySelector(".landing-rubric"), [...page.querySelectorAll(".landing-rubric-row")]);
@@ -110,7 +46,7 @@ export function LandingMotion({ children }: { children: ReactNode }) {
     const media = gsap.matchMedia();
     media.add({
       motion: "(prefers-reduced-motion: no-preference)",
-      tall: "(min-height: 650px)",
+      tall: "(min-height: 610px)",
       mobileParticles: "(max-width: 760px)",
       tabletParticles: "(min-width: 761px) and (max-width: 1039px)",
     }, context => {
@@ -129,7 +65,7 @@ export function LandingMotion({ children }: { children: ReactNode }) {
         }).catch(() => { /* The hero's original logo also serves as the WebGL fallback. */ });
       }
 
-      const teardownCards = animateCards(page, lenis, pinStart, context.conditions.tall);
+      const teardownShowcase = context.conditions.tall && mountChallengeShowcase(page, lenis, pinStart);
       revealSections(page);
 
       // Establish the pin spacing before measuring the sections below it.
@@ -137,7 +73,7 @@ export function LandingMotion({ children }: { children: ReactNode }) {
       return () => {
         disposed = true;
         teardownParticles?.();
-        teardownCards?.();
+        if (teardownShowcase) teardownShowcase();
         unsubscribe();
         gsap.ticker.remove(frame);
         lenis.destroy();

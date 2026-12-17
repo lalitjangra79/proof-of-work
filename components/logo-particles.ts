@@ -149,21 +149,27 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function mountLogoParticles(page: HTMLElement, logo: HTMLImageElement, count: number, pinStart: () => string) {
   const hero = page.querySelector<HTMLElement>(".scroll-hero");
+  const showcase = page.querySelector("[data-showcase-stage]");
   if (!hero) return;
 
   // Use the very same image element that the visitor sees in the hero.
   const sampled = sampleGeometry(logo, count);
   if (!sampled) return;
   const { geometry, span } = sampled;
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("webgl2", { alpha: true, antialias: false, powerPreference: "low-power" });
+  if (!context) {
+    geometry.dispose();
+    return;
+  }
   let renderer: WebGLRenderer;
   try {
-    renderer = new WebGLRenderer({ alpha: true, antialias: false, powerPreference: "low-power" });
+    renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: false, powerPreference: "low-power" });
   } catch {
     geometry.dispose();
     return;
   }
 
-  const canvas = renderer.domElement;
   canvas.className = "logo-morph-canvas";
   canvas.setAttribute("aria-hidden", "true");
   document.body.append(canvas);
@@ -231,8 +237,11 @@ export function mountLogoParticles(page: HTMLElement, logo: HTMLImageElement, co
     const pointerTarget = milliseconds - pointerTime < 720 ? 1 : 0;
     uniforms.uPointerStrength.value = mix(uniforms.uPointerStrength.value, pointerTarget, 1 - Math.exp(-elapsed * 9));
     lastTime = milliseconds;
-    renderer.render(scene, camera);
-    if (!canvas.hasAttribute("data-ready")) canvas.setAttribute("data-ready", "");
+    // The opaque showcase covers this canvas while pinned.
+    if (!showcase?.hasAttribute("data-showcase-pinned")) {
+      renderer.render(scene, camera);
+      if (!canvas.hasAttribute("data-ready")) canvas.setAttribute("data-ready", "");
+    }
     frame = requestAnimationFrame(render);
   }
 

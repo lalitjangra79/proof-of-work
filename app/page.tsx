@@ -1,45 +1,22 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { dimensions } from "@/lib/catalog";
 import { catalog } from "@/lib/data";
-import { TaskCard } from "@/components/site";
+import { ChallengeShowcase } from "@/components/challenge-showcase";
 import { MotionLink } from "@/components/motion";
 import { ScrollHero } from "@/components/scroll-hero";
 import { LandingMotion } from "@/components/landing-motion";
 import "./landing.css";
 import "./scroll-hero.css";
 import "./cinematic.css";
+import "./challenge-showcase.css";
 
 export default async function Home() {
   const challenges = (await catalog()).slice(0, 4);
-  const cardNumber = (index: number) => String(index + 1).padStart(2, "0");
 
   return <LandingMotion>
     <ScrollHero />
 
-    <section className="landing-challenges" id="challenges" aria-labelledby="challenge-title">
-      <div className="landing-stage" data-card-stage>
-        <div className="frame landing-stage-inner">
-          <div className="landing-stage-head">
-            <div>
-              <p className="landing-kicker">Open challenges</p>
-              <h2 id="challenge-title">Work worth showing.</h2>
-            </div>
-            <MotionLink className="text-link" href="/tasks">View all challenges <ArrowUpRight size={17} aria-hidden="true" /></MotionLink>
-          </div>
-          <div className="landing-deck-controls" role="group" aria-label="Choose a featured challenge">
-            {challenges.map((task, index) => <button
-              type="button" key={task.slug} data-card-step={index} aria-label={`${cardNumber(index)} ${task.title}`}
-            ><span>{cardNumber(index)}</span>{" "}<strong>{task.title}</strong><ArrowUpRight size={16} aria-hidden="true" /></button>)}
-          </div>
-          <ol className="landing-deck" role="list">
-            {challenges.map((task, index) => <li data-featured-card key={task.slug}>
-              <span className="landing-card-number" aria-hidden="true">{cardNumber(index)}</span>
-              <TaskCard task={task} featured />
-            </li>)}
-          </ol>
-        </div>
-      </div>
-    </section>
+    <ChallengeShowcase tasks={challenges} />
 
     <section id="evaluation" className="landing-approach" aria-labelledby="evaluation-title">
       <div className="frame landing-approach-grid">

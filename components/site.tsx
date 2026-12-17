@@ -57,12 +57,12 @@ const taskImages: Record<string, string> = {
   "build-a-service-status-panel": "/art/status-panel.webp",
 };
 
-export function TaskCard({ task, featured = false }: { task: Task; featured?: boolean }) {
+export function TaskCard({ task }: { task: Task }) {
   const artwork = taskImages[task.slug];
   const { label } = runtimeDetails[task.runtime ?? "python"];
-  return <MotionLink className={"task-card" + (featured ? " featured-task" : "")} href={"/tasks/" + task.slug}>
+  return <MotionLink className="task-card" href={"/tasks/" + task.slug}>
     <div className="card-art" aria-hidden="true">
-      {artwork ? <Image src={artwork} alt="" fill sizes={featured ? "(max-width: 760px) 93vw, 46vw" : "(max-width: 700px) 95vw, (max-width: 1050px) 50vw, 370px"} /> : <Box size={46} />}
+      {artwork ? <Image src={artwork} alt="" fill sizes="(max-width: 700px) 95vw, (max-width: 1050px) 50vw, 370px" /> : <Box size={46} />}
       <span className="tag card-language">{label}</span>
     </div>
     <div className="card-copy">

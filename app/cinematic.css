@@ -39,74 +39,12 @@ body:has(.scroll-landing) .site-header .header-action { background: #15231b; bor
 .scroll-hero-footer { padding-block: .75rem; }
 .scroll-hero-footer::after { background: linear-gradient(90deg, #9fe6ce80, #9fe6ce10); }
 
-.landing-page :is(.landing-stage, .landing-approach, .landing-cta) h2 {
+.landing-page :is(.landing-approach, .landing-cta) h2 {
   color: #f0f1e8;
   font-size: clamp(2.6rem, 6.8vw, 6.25rem);
   font-weight: 610;
   line-height: .91;
 }
-.landing-stage, body:has(.logo-morph-canvas[data-ready]) .landing-challenges {
-  background: radial-gradient(ellipse at 90% -15%, #18322a, transparent 64%), #101815;
-}
-.landing-stage-head { border-bottom: 1px solid var(--landing-line); padding-bottom: clamp(.75rem, 2vw, 1.55rem); }
-.landing-stage-head h2 { text-wrap: balance; }
-.landing-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.landing-deck .task-card {
-  border-radius: var(--studio-corner);
-  background: #15221d;
-}
-.landing-deck .card-art img { filter: saturate(.82); }
-.landing-stage[data-deck-mode="stack"] .landing-stage-inner {
-  width: min(calc(100% - 2 * var(--gutter)), 87rem);
-  grid-template-columns: minmax(11rem, .62fr) minmax(0, 1.8fr);
-  column-gap: clamp(1rem, 3vw, 2.8rem);
-  row-gap: clamp(.65rem, 2.1vh, 1.5rem);
-}
-.landing-stage[data-deck-mode="stack"] .landing-stage-head { grid-column: 1 / -1; margin-bottom: 0; }
-.landing-stage[data-deck-mode="stack"] .landing-stage-head h2 { font-size: clamp(2.55rem, 6vw, 5.75rem); }
-.landing-stage[data-deck-mode="stack"] .landing-deck-controls {
-  align-self: stretch;
-  align-content: stretch;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  margin: 0;
-  border-top: 1px solid var(--landing-line);
-}
-.landing-deck-controls > button {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: .7rem;
-  padding: .55rem .72rem;
-  border: 0;
-  border-bottom: 1px solid var(--landing-line);
-  border-radius: 0;
-  background: transparent;
-  color: #b9c9bf;
-  text-align: start;
-  transition: background-color var(--motion-hover) var(--motion-feedback), color var(--motion-hover) var(--motion-feedback);
-}
-.landing-deck-controls > button strong { font: 620 1rem/1.3 var(--display); letter-spacing: -.027em; }
-.landing-deck-controls > button svg { color: var(--scroll-hero-accent); transition: transform var(--motion-hover) var(--motion-settle); }
-.landing-deck-controls > button:is(:hover, :focus-visible) { background: #24382f; color: #f0f1e8; }
-.landing-deck-controls > button[aria-current="step"] { color: #c3f4e3; background: #243b31; border-color: #577b6c; }
-.landing-deck-controls > button[aria-current="step"] svg { transform: translate(2px, -2px); }
-.landing-stage[data-deck-mode="stack"] .landing-deck .card-art {
-  max-height: none;
-  aspect-ratio: auto;
-  min-height: clamp(15rem, 38vh, 27rem);
-}
-.landing-stage[data-deck-mode="stack"] [data-featured-card]:not([data-slide-active]) { visibility: hidden; }
-.landing-stage[data-deck-mode="stack"] .featured-task { display: grid; grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr); }
-.landing-stage[data-deck-mode="stack"] .featured-task .card-copy { justify-content: center; padding: clamp(1rem, 2.5vw, 2.6rem); }
-.landing-stage[data-deck-mode="stack"] .featured-task h3 { font-size: clamp(1.55rem, 3.15vw, 3.55rem); line-height: .98; }
-.landing-stage[data-deck-mode="stack"] .featured-task .card-art { border-bottom: 0; border-right: 1px solid var(--landing-line); }
-.featured-task .card-art img { object-fit: cover; }
-body:has(.logo-morph-canvas[data-ready]) .landing-deck .featured-task,
-body:has(.logo-morph-canvas[data-ready]) .landing-deck .featured-task .card-art { background-color: transparent; }
-body:has(.logo-morph-canvas[data-ready]) .landing-deck .featured-task .card-copy { background-color: #15221ddc; }
-body:has(.logo-morph-canvas[data-ready]) .landing-deck .featured-task .card-art img { opacity: .84; }
-
 .landing-approach { background: radial-gradient(ellipse at 96% 52%, #1d3128, transparent 65%), #0b100e; }
 .landing-approach-grid { align-items: start; }
 .landing-rubric { padding-top: .5rem; }
@@ -134,16 +72,6 @@ body:has(.logo-morph-canvas[data-ready]) .landing-deck .featured-task .card-art 
 .landing-cta-copy { margin: 0; }
 .landing-cta-links { justify-content: start; }
 
-@media (max-width: 880px) {
-  .landing-stage[data-deck-mode="stack"] .featured-task { grid-template-columns: 1fr; }
-  .landing-stage[data-deck-mode="stack"] .featured-task .card-art {
-    aspect-ratio: 2.65;
-    min-height: 0;
-    max-height: 24svh;
-    border-right: 0;
-    border-bottom: 1px solid var(--landing-line);
-  }
-}
 @media (760px < width < 1000px) {
   .scroll-hero-art { width: 36vw; top: 43%; }
   .scroll-hero-lead { max-width: 25rem; }
@@ -152,14 +80,8 @@ body:has(.logo-morph-canvas[data-ready]) .landing-deck .featured-task .card-art 
   .scroll-hero-title { font-size: clamp(2.55rem, 11.35vw, 5.5rem); }
   .hero-scenery img { object-position: 70% center; }
   .hero-scenery::after { background: linear-gradient(180deg, #080d0d 2%, #080d0dc9 38%, transparent 78%, #080d0d); }
-  .landing-stage[data-deck-mode="stack"] .landing-stage-inner { grid-template-columns: 1fr; }
-  .landing-stage[data-deck-mode="stack"] .landing-stage-head h2 { font-size: clamp(2.25rem, 9vw, 4.2rem); }
-  .landing-stage[data-deck-mode="stack"] .landing-deck-controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .landing-deck-controls > button { display: block; text-align: center; }
-  .landing-deck-controls > button :is(strong, svg) { display: none; }
   .landing-cta-body { grid-template-columns: 1fr; }
 }
-@media (max-width: 540px) { .landing-deck { grid-template-columns: 1fr; } }
 
 @media (prefers-reduced-motion: no-preference) {
   body:has(.scroll-landing) .site-header .header-inner,
@@ -173,26 +95,16 @@ body:has(.logo-morph-canvas[data-ready]) .landing-deck .featured-task .card-art 
   .scroll-hero-actions > .button + .button { animation-delay: 225ms; }
   body:has(.scroll-landing) .site-header .header-inner:focus-within,
   .scroll-hero-copy:focus-within * { animation: none; }
-  .landing-deck [data-slide-entering]:not(:focus-within) {
-    animation: featured-rise 300ms var(--landing-settle);
-  }
-  .landing-page .landing-deck .task-card {
-    transition: transform 220ms var(--landing-settle), box-shadow 220ms ease, border-color var(--motion-fast);
-  }
+
   body:has(.scroll-landing) .site-header .header-action,
   .landing-page .button {
     transition: transform 180ms var(--landing-settle), background-color var(--motion-fast), border-color var(--motion-fast), opacity var(--motion-fast);
   }
   @media (hover: none) {
-    .landing-page .landing-deck .task-card:hover,
     .landing-page .button:hover,
     body:has(.scroll-landing) .site-header .header-action:hover { transform: none; }
   }
   @media (hover: hover) and (pointer: fine) {
-    .landing-page .landing-deck .task-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 30px #01070c65;
-    }
     body:has(.scroll-landing) .site-header .header-action:hover,
     .landing-page .button:hover { transform: scale(1.025); }
   }
@@ -200,21 +112,11 @@ body:has(.logo-morph-canvas[data-ready]) .landing-deck .featured-task .card-art 
   .landing-page .button:active { transform: scale(.975); }
 }
 
-.landing-page .landing-deck .task-card:is(:hover, :focus-visible) .card-art img,
 .landing-page .button:is(:hover, :focus-visible) svg { transform: none; }
 body:has(.scroll-landing) .site-header .header-action:active,
-.landing-page .button:active,
-.landing-deck-controls > button:active { opacity: .88; }
+.landing-page .button:active { opacity: .88; }
 
 @keyframes landing-rise {
   from { opacity: .62; translate: 0 12px; }
   to { opacity: 1; translate: 0 0; }
-}
-@keyframes featured-rise {
-  from { opacity: .78; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .landing-deck-controls > button[aria-current="step"] svg { transform: none; }
 }
